@@ -1,0 +1,53 @@
+name: Publish release
+
+on:
+  push:
+    branches: [drop]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: drop
+
+      - name: Validate drop
+        id: meta
+        run: |
+          set -euo pipefail
+          for f in argine.apk argine.apk.sha256 RELEASE_NOTES.md version.txt; do
+            test -s "$f" || { echo "missing $f"; exit 1; }
+          done
+          version="$(tr -d '[:space:]' < version.txt)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo "bad version: $version"; exit 1; }
+          expected="$(awk '{print $1}' argine.apk.sha256 | head -n1)"
+          actual="$(sha256sum argine.apk | awk '{print $1}')"
+          [ "$expected" = "$actual" ] || { echo "sha256 mismatch: $expected vs $actual"; exit 1; }
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Create release (idempotent)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, nothing to do."
+            exit 0
+          fi
+          prerelease=()
+          case "$TAG" in *-*) prerelease=(--prerelease);; esac
+          gh release create "$TAG" argine.apk argine.apk.sha256 \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Argine ${TAG#v}" \
+            --notes-file RELEASE_NOTES.md \
+            "${prerelease[@]}"
