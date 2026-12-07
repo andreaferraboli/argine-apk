@@ -45,7 +45,13 @@ jobs:
           fi
           prerelease=()
           case "$TAG" in *-*) prerelease=(--prerelease);; esac
-          gh release create "$TAG" argine.apk argine.apk.sha256 \
+          assets=(argine.apk argine.apk.sha256)
+          # Device Owner setup scripts (optional asset, present from the first release that ships them).
+          if [ -s argine-fortezza-setup.zip ]; then
+            unzip -tq argine-fortezza-setup.zip
+            assets+=(argine-fortezza-setup.zip)
+          fi
+          gh release create "$TAG" "${assets[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Argine ${TAG#v}" \
