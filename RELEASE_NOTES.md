@@ -1,0 +1,6 @@
+
+- **Ordine dei garanti.** Nella schermata Garanti puoi scambiare principale e riserva, senza codice: le richieste vanno di default al nuovo principale.
+- **Scegli a chi chiedere.** Quando chiedi tempo, con due garanti scegli a chi mandare la richiesta. Dalla schermata del codice puoi girarla all'altro garante con "Chiedi a...": vale il codice del primo che risponde. La notifica arriva solo al garante scelto (se non gli arriva, avvisa l'altro).
+- **Profilo bloccato davvero.** Con il blocco attivo su un profilo, ogni modifica chiede il codice del garante: app, siti, parole, categorie, programmi, icona, spegnerlo o eliminarlo. Restano liberi solo nome, colore e accenderlo.
+- **Siti per adulti.** Il filtro siti non partiva se il permesso VPN era stato saltato all'inizio: ora in Impostazioni ogni permesso mancante ha il pulsante "Attiva". Le liste si caricano in modo piu robusto. Argine avvisa se il "DNS privato" di Android o un'altra VPN (per esempio WireGuard) impediscono il filtro; in Fortezza il DNS privato viene bloccato su automatico.
+- **Animazioni Rive** per sblocco concesso, garante associato e protezione attiva (con il marchio Rive del piano gratuito). Se Rive non si carica restano le animazioni di prima.
